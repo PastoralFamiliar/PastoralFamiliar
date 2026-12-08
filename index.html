@@ -384,19 +384,42 @@ a{color:inherit}
 })();
 </script>
 <!-- CONTAGEM (GoatCounter, sem cookies): 3 registros apenas.
-     Acesso ao site = cada abertura da página (automático).
-     clique-instagram = qualquer link do Instagram. clique-whatsapp = qualquer botão do WhatsApp.
-     Preencha GOATCOUNTER com o código escolhido ao criar a conta em goatcounter.com
-     (ex.: "pastoralfamiliar" -> painel em https://pastoralfamiliar.goatcounter.com).
-     Vazio = nada é contado e nenhum script externo é carregado. -->
+     acesso-ao-site   = uma vez por aba aberta (recarregar a página não conta de novo).
+     clique-instagram = qualquer link do Instagram, uma vez por aba.
+     clique-whatsapp  = qualquer botão do WhatsApp, uma vez por aba.
+     Sem a "sessão" do GoatCounter: ela junta numa visita só pessoas diferentes que usam
+     o mesmo Wi-Fi/operadora e o mesmo modelo de celular, o que esconde acessos de celular. -->
 <script>
 (function(){
   var GOATCOUNTER = "marcelo-montalvao";
   if (!GOATCOUNTER || location.protocol === "file:") return;
+  window.goatcounter = { no_onload: true };
+
+  function jaContou(chave){
+    try {
+      if (sessionStorage.getItem("gc-" + chave) === "1") return true;
+      sessionStorage.setItem("gc-" + chave, "1");
+    } catch (e) {}
+    return false;
+  }
+  function contar(chave, titulo, evento){
+    var gc = window.goatcounter;
+    if (!gc || !gc.count || jaContou(chave)) return;
+    gc.count({ path: chave, title: titulo, event: evento, no_session: true });
+  }
+
   var s = document.createElement("script");
   s.async = true;
   s.src = "https://gc.zgo.at/count.js";
   s.setAttribute("data-goatcounter", "https://" + GOATCOUNTER + ".goatcounter.com/count");
+  s.onload = function(){
+    contar("acesso-ao-site", "Acesso ao site", false);
+    [].forEach.call(document.querySelectorAll("[data-goatcounter-click]"), function(el){
+      el.addEventListener("click", function(){
+        contar(el.getAttribute("data-goatcounter-click"), el.getAttribute("data-goatcounter-title"), true);
+      });
+    });
+  };
   document.body.appendChild(s);
 })();
 </script>
